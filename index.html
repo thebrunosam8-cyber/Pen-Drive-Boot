@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Criador de Pen Drive Bootável</title>
+  <style>
+    :root {
+      --primary: #2563eb; --primary-hover: #1d4ed8;
+      --bg: #f8fafc; --card: #ffffff; --text: #0f172a;
+      --danger: #ef4444; --warning: #f59e0b; --success: #10b981;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding: 20px; }
+    .container { max-width: 850px; margin: 0 auto; }
+    .card { background: var(--card); border-radius: 12px; padding: 24px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); margin-bottom: 20px; border: 1px solid var(--border); }
+    h1, h2 { margin-bottom: 12px; }
+    .step { margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px dashed var(--border); }
+    .step:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    label { display: block; margin-bottom: 8px; font-weight: 600; color: #334155; }
+    input[type="file"], select, button { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: #fff; transition: 0.2s; }
+    input[type="file"]:hover, select:hover { border-color: #94a3b8; }
+    button { background: var(--primary); color: white; cursor: pointer; font-weight: 600; border: none; }
+    button:hover:not(:disabled) { background: var(--primary-hover); transform: translateY(-1px); }
+    button:disabled { background: #94a3b8; cursor: not-allowed; opacity: 0.7; }
+    .warning { background: #fff1f2; border-left: 4px solid var(--danger); padding: 14px; margin: 15px 0; border-radius: 6px; font-size: 13.5px; }
+    .note { background: #eff6ff; border-left: 4px solid var(--primary); padding: 12px; margin: 15px 0; border-radius: 6px; font-size: 13.5px; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 16px; border-radius: 8px; overflow-x: auto; font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: 13px; line-height: 1.5; margin: 12px 0; }
+    .hidden { display: none; }
+    .flex-gap { display: flex; gap: 10px; margin-top: 10px; }
+    .flex-gap button { flex: 1; }
+    .badge { display: inline-block; background: #dbeafe; color: #1e40af; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; margin-left: 6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>🖥️ Criador de Pen Drive Bootável <span class="badge">v1.0</span></h1>
+      <p>Interface web para gerar scripts nativos que criam pendrives bootáveis com segurança. <strong>Nota:</strong> Navegadores não acessam discos diretamente por segurança. Esta ferramenta gera scripts que você executa localmente.</p>
+    </div>
+
+    <div class="card">
+      <div class="step">
+        <label for="isoFile">1. Selecione a imagem ISO</label>
+        <input type="file" id="isoFile" accept=".iso,.img">
+        <small id="isoInfo" style="color:#64748b; margin-top:6px; display:block;"></small>
+      </div>
+
+      <div class="step">
+        <label for="bootMode">2. Modo de Boot</label>
+        <select id="bootMode">
+          <option value="uefi">UEFI (Recomendado - PCs modernos)</option>
+          <option value="legacy">Legacy BIOS (Computadores antigos)</option>
+        </select>
+      </div>
+
+      <div class="step">
+        <label for="osType">3. Sistema Operacional onde executará o script</label>
+        <select id="osType">
+          <option value="windows">Windows 10/11</option>
+          <option value="linux">Linux / macOS</option>
+        </select>
+      </div>
+
+      <div class="step">
+        <button id="generateBtn" disabled>⚙️ Gerar Script de Criação</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="outputSection">
+      <h2>📜 Script Gerado</h2>
+      <div class="warning">
+        ⚠️ <strong>ATENÇÃO:</strong> Este script apagará <u>TODOS OS DADOS</u> do dispositivo USB selecionado. Execute com privilégios de <strong>Administrador</strong> (Windows) ou <strong>sudo</strong> (Linux/macOS).
+      </div>
+      <div class="note" id="fsNote"></div>
+      <pre id="scriptOutput"></pre>
+      <div class="flex-gap">
+        <button id="downloadBtn">📥 Baixar Arquivo</button>
+        <button id="copyBtn" style="background:#475569;">📋 Copiar Código</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📖 Como Usar</h2>
+      <ol style="margin-left: 20px; line-height: 1.8;">
+        <li>Selecione sua imagem ISO</li>
+        <li>Escolha o modo de boot e o SO de destino</li>
+        <li>Clique em <code>Gerar Script</code></li>
+        <li>Baixe o arquivo ou copie o código</li>
+        <li><strong>Windows:</strong> Abra o PowerShell como Administrador → execute o script<br>
+           <strong>Linux/macOS:</strong> No terminal: <code>chmod +x script.sh && sudo ./script.sh</code></li>
+        <li>Siga as instruções na tela (selecionar disco, colar caminho da ISO)</li>
+      </ol>
+      <p style="margin-top:15px; color:#475569; font-size:14px;">
+        💡 <strong>Alternativas prontas:</strong> Rufus (Windows), balenaEtcher (Multiplataforma), Ventoy (Multi-ISO)
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const isoFile = document.getElementById('isoFile');
+    const isoInfo = document.getElementById('isoInfo');
+    const generateBtn = document.getElementById('generateBtn');
+    const outputSection = document.getElementById('outputSection');
+    const scriptOutput = document.getElementById('scriptOutput');
+    const fsNote = document.getElementById('fsNote');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const bootMode = document.getElementById('bootMode');
+    const osType = document.getElementById('osType');
+
+    let generatedScript = '';
+
+    isoFile.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+        isoInfo.textContent = `✅ ${file.name} | ${sizeMB} MB`;
+        generateBtn.disabled = false;
+      } else {
+        isoInfo.textContent = '';
+        generateBtn.disabled = true;
+      }
+    });
+
+    generateBtn.addEventListener('click', () => {
+      if (!isoFile.files[0]) return;
+
+      const mode = bootMode.value;
+      const os = osType.value;
+      const isoName = isoFile.files[0].name;
+
+      generatedScript = os === 'windows' 
+        ? generatePowerShell(mode, isoName) 
+        : generateBash(mode, isoName);
+
+      scriptOutput.textContent = generatedScript;
+      outputSection.classList.remove('hidden');
+
+      // Nota sobre FAT32
+      const isFat32 = mode === 'uefi';
+      fsNote.innerHTML = isFat32 
+        ? `ℹ️ <strong>Modo UEFI:</strong> Usa FAT32. Se sua ISO tiver arquivos >4GB, o script pode falhar. Use <code>wimlib-imagex split</code> ou Rufus para contornar.`
+        : `ℹ️ <strong>Modo Legacy:</strong> Usa NTFS/exFAT. Compatível com BIOS antigo e arquivos grandes.`;
+      
+      outputSection.scrollIntoView({ behavior: 'smooth' });
+    });
+
+    function generatePowerShell(mode, isoName) {
+      const fs = mode === 'uefi' ? 'FAT32' : 'NTFS';
+      const style = mode === 'uefi' ? 'GPT' : 'MBR';
+      return `# ==========================================
+# SCRIPT POWERSHELL - CRIAR PEN DRIVE BOOTÁVEL
+# EXECUTAR COMO ADMINISTRADOR
+# ==========================================
+$ErrorActionPreference = "Stop"
+
+Write-Host "\n⚠️  PENDRIVE BOOTÁVEL - MODO ${mode.toUpperCase()}" -ForegroundColor Yellow
+Write-Host "📁 ISO Original: ${isoName}" -ForegroundColor Cyan
+Write-Host "💾 Sistema de Arquivos: $fs | Tabela: $style" -ForegroundColor Cyan
+
+# Listar discos USB
+Write-Host "\n📋 Discos USB detectados:" -ForegroundColor Green
+Get-Disk | Where-Object BusType -eq 'USB' | Format-Table Number, FriendlyName, @{N='Size(GB)';E={[math]::Round($_.Size/1GB,1)}}
+
+$diskNum = Read-Host "\n⚙️  Digite o NÚMERO do pendrive (ex: 2)"
+if (-not (Get-Disk -Number $diskNum -ErrorAction SilentlyContinue)) { 
+  throw "❌ Disco $diskNum não encontrado." 
+}
+
+Write-Host "\n🗑️  Limpando e formatando..." -ForegroundColor Magenta
+Clear-Disk -Number $diskNum -RemoveData -RemoveOEM -Confirm:$false
+Initialize-Disk -Number $diskNum -PartitionStyle $style
+New-Partition -DiskNumber $diskNum -UseMaximumSize -IsActive | Format-Volume -FileSystem $fs -NewFileSystemLabel "BOOT_USB" -Force
+
+$letter = (Get-Partition -DiskNumber $diskNum).DriveLetter
+$isoPath = Read-Host "\n📁 Cole o caminho COMPLETO da ISO ${isoName}"
+if (-not (Test-Path $isoPath)) { throw "❌ ISO não encontrada em: $isoPath" }
+
+Write-Host "\n⏳ Montando ISO e copiando arquivos... (aguarde)" -ForegroundColor Blue
+Mount-DiskImage -ImagePath $isoPath
+$isoLetter = (Get-DiskImage -ImagePath $isoPath | Get-Volume).DriveLetter
+
+Copy-Item -Path "${isoLetter}:\*" -Destination "${letter}:\\" -Recurse -Force
+Dismount-DiskImage -ImagePath $isoPath
+
+Write-Host "\n✅ CONCLUÍDO! Pendrive bootável criado em ${letter}:\\" -ForegroundColor Green
+`;
+    }
+
+    function generateBash(mode, isoName) {
+      return `#!/bin/bash
+# ==========================================
+# SCRIPT BASH - CRIAR PEN DRIVE BOOTÁVEL
+# EXECUTAR COM: sudo chmod +x script.sh && sudo ./script.sh
+# ==========================================
+set -e
+
+echo -e "\n⚠️  PENDRIVE BOOTÁVEL - MODO ${mode.toUpperCase()}"
+echo "📁 ISO: ${isoName}"
+
+# Listar discos
+echo -e "\n📋 Dispositivos detectados:"
+lsblk -d -o NAME,SIZE,TYPE,VENDOR,MODEL | grep -E 'disk'
+
+echo -e "\n⚙️  Digite o dispositivo (ex: /dev/sdb):"
+read DEVICE
+
+if [[ ! -b "$DEVICE" ]]; then
+  echo "❌ Dispositivo inválido! Use lsblk para verificar."
+  exit 1
+fi
+
+echo -e "\n🗑️  Limpando tabela de partição..."
+sudo dd if=/dev/zero of="$DEVICE" bs=4M count=10 status=progress 2>/dev/null || true
+
+echo -e "\n📁 Cole o caminho completo da ISO ${isoName}:"
+read ISO_PATH
+
+if [[ ! -f "$ISO_PATH" ]]; then
+  echo "❌ ISO não encontrada!"
+  exit 1
+fi
+
+echo -e "\n⏳ Gravando imagem... (pode levar alguns minutos)"
+sudo dd if="$ISO_PATH" of="$DEVICE" bs=4M status=progress conv=fsync
+
+echo -e "\n✅ CONCLUÍDO! Pendrive bootável criado em $DEVICE"
+sync
+`;
+    }
+
+    downloadBtn.addEventListener('click', () => {
+      const ext = osType.value === 'windows' ? 'ps1' : 'sh';
+      const blob = new Blob([generatedScript], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `criar-pendrive-bootavel.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(generatedScript).then(() => {
+        copyBtn.textContent = '✅ Copiado!';
+        setTimeout(() => copyBtn.textContent = '📋 Copiar Código', 2000);
+      }).catch(() => {
+        alert('Falha ao copiar. Selecione manualmente no bloco de código.');
+      });
+    });
+  </script>
+</body>
+</html>
